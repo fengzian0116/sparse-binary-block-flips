@@ -1,0 +1,53 @@
+\begin{abstract}
+将一个长度为 1024 的比特块全部选中，便可编码一次低频翻转。对两类具有不交支集的检验，我们构造稀疏的精确禁形。只要避开这些禁形，就能得到指定颜色的单色见证。显式权重估计保证两类检验可以同时使用。
+\end{abstract}
+\section{局部权重与目标}
+对 $v\in\mathbb N_0$，令 $B_v=\{1024v,\ldots,1024v+1023\}$。有限比特集 $W$ 诱导翻转值 $f_W(v)=\mathbf1_{\{B_v\subseteq W\}}$。称一组两两不交的集合 $t\subseteq\mathbb N_0$ 构成一个组 $g$，其中 $g$ 非空且有限，每个 $t$ 都满足 $1\le|t|\le5$。记 $K_g=\bigcup g$，并令
+\[
+ r=2^{-512},\qquad s=1-2^{-5121},\qquad \varepsilon=2^{-5500}.
+\]
+\begin{theorem}
+设两个有限组族 $\mathcal R,\mathcal A$ 对任意 $v$ 均满足
+\[
+ \sum_{g\in\mathcal R:\,v\in K_g}r^{|g|}\le2^{-6000},
+ \qquad
+ \sum_{g\in\mathcal A:\,v\in K_g}s^{|g|}\le2^{-6000}.
+\]
+则存在有限禁形族 $\mathcal E=\{(D,U)\}$，其中 $D$ 非空且有限，$U\subseteq D$，并且
+\[
+ \sum_{(D,U)\in\mathcal E:\,x\in D}
+       \bigl((1+\varepsilon)/2\bigr)^{|D|}\le\varepsilon/2
+ \quad(x\in\mathbb N_0).
+\]
+若对每个禁形都有 $W\cap D\ne U$，则每个 $g\in\mathcal R$ 中都存在一个 $t$，使 $f_W$ 在其上恒为零。对每个 $g\in\mathcal A$ 及每个 $b\in\{0,1\}$，都能找到一个 $t\in g$，使 $f_W$ 在其上恒为 $b$。
+\end{theorem}
+\section{单个支集上的失败模式}
+记 $D_t=\bigcup_{v\in t}B_v$，$n=|D_t|=1024|t|$。若局部赋值 $U\subseteq D_t$ 诱导出的翻转值中至少一个与目标 $b$ 不同，则称该赋值失败。以 $N_b(t)$ 表示失败赋值数。
+\begin{lemma}
+令 $w=(1+\varepsilon)/2$，则 $N_0(t)w^n\le r$ 且 $N_1(t)w^n\le s$。
+\end{lemma}
+\begin{proof}
+目标为零时，失败意味着至少有一个完整的比特块被选中。先选定这个块，再任意选择其余比特，得到 $N_0(t)\le5\cdot2^{n-1024}$。目标为一时，只有全选的赋值成功，故 $N_1(t)=2^n-1$。
+
+由于 $n\le5120$ 且 $n\varepsilon<1/2$，二项式定理给出
+\[
+ (1+\varepsilon)^n\le\sum_{j\ge0}(n\varepsilon)^j
+ \le 1+2n\varepsilon\le1+2^{-5121}.
+\]
+因此目标为零的加权计数至多为 $10\cdot2^{-1024}\le r$。目标为一时，上界为
+\[
+ (1-2^{-n})(1+2^{-5121})
+ \le 1-2^{-5120}+2^{-5121}=s .
+\]
+\end{proof}
+\section{合并约束}
+\begin{proof}[定理的证明]
+对每个组和所需目标 $b$，在 $D_g=\bigcup_{t\in g}D_t$ 上禁止所有在每个 $t$ 上均告失败的赋值。由于各 $D_t$ 两两不交，禁形总权重分解为
+\[
+ \prod_{t\in g}N_b(t)w^{|D_t|}.
+\]
+目标为零时该乘积至多为 $r^{|g|}$，目标为一时至多为 $s^{|g|}$。对 $\mathcal R$ 使用目标为零的约束，对 $\mathcal A$ 同时使用两个目标的约束。
+
+一个比特 $x$ 只涉及满足 $\lfloor x/1024\rfloor\in K_g$ 的组。由于 $r\le s$，累积权重至多为 $3\cdot2^{-6000}\le\varepsilon/2$。删除重复禁形只会减小或保持权重。各定义域非空，若任何所需见证不存在，限制到该定义域的赋值就会恰好落入禁形族，矛盾。
+\end{proof}
+\noindent\textbf{形式化核验。} \texttt{Proof.lean} 中的 \texttt{main\_result} 形式化了从避开禁形到获得见证的推论。证明无需随机选取 $W$。

@@ -1,0 +1,53 @@
+\begin{abstract}
+We encode a rare binary flip by requiring all bits in a block of length 1024 to be present. For two families of disjoint-support tests we construct sparse exact patterns whose avoidance supplies prescribed monochromatic witnesses. Explicit constants allow the two types of tests to coexist.
+\end{abstract}
+\section{Local weights and the target}
+For $v\in\mathbb N_0$ let $B_v=\{1024v,\ldots,1024v+1023\}$. A finite bit set $W$ induces the bit $f_W(v)=\mathbf1_{\{B_v\subseteq W\}}$. A group $g$ is a nonempty finite collection of pairwise disjoint sets $t\subseteq\mathbb N_0$ with $1\le|t|\le5$. Write $K_g=\bigcup g$ and
+\[
+ r=2^{-512},\qquad s=1-2^{-5121},\qquad \varepsilon=2^{-5500}.
+\]
+\begin{theorem}
+Let $\mathcal R,\mathcal A$ be finite families of groups satisfying, for every $v$,
+\[
+ \sum_{g\in\mathcal R:\,v\in K_g}r^{|g|}\le2^{-6000},
+ \qquad
+ \sum_{g\in\mathcal A:\,v\in K_g}s^{|g|}\le2^{-6000}.
+\]
+There is a finite set of patterns $\mathcal E=\{(D,U)\}$, with $\varnothing\ne D$ finite and $U\subseteq D$, satisfying
+\[
+ \sum_{(D,U)\in\mathcal E:\,x\in D}
+       \bigl((1+\varepsilon)/2\bigr)^{|D|}\le\varepsilon/2
+ \quad(x\in\mathbb N_0).
+\]
+If $W\cap D\ne U$ for every pattern, each $g\in\mathcal R$ contains some $t$ on which $f_W$ is identically zero. For each $g\in\mathcal A$ and each $b\in\{0,1\}$ there is a $t\in g$ on which $f_W$ is identically $b$.
+\end{theorem}
+\section{Counting failures for one support}
+Write $D_t=\bigcup_{v\in t}B_v$ and $n=|D_t|=1024|t|$. A local assignment $U\subseteq D_t$ fails target $b$ if at least one of its induced bits differs from $b$. Denote the number of such assignments by $N_b(t)$.
+\begin{lemma}
+For $w=(1+\varepsilon)/2$, one has $N_0(t)w^n\le r$ and $N_1(t)w^n\le s$.
+\end{lemma}
+\begin{proof}
+To fail target zero one complete block must be present. Choosing it and allowing arbitrary bits elsewhere gives $N_0(t)\le5\cdot 2^{n-1024}$. For target one the all-present assignment succeeds, so $N_1(t)=2^n-1$.
+
+Since $n\le5120$ and $n\varepsilon<1/2$, the binomial theorem gives
+\[
+ (1+\varepsilon)^n\le\sum_{j\ge0}(n\varepsilon)^j
+ \le 1+2n\varepsilon\le1+2^{-5121}.
+\]
+Consequently the weighted count for target zero is at most $10\cdot2^{-1024}\le r$. For target one the bound is
+\[
+ (1-2^{-n})(1+2^{-5121})
+ \le 1-2^{-5120}+2^{-5121}=s .
+\]
+\end{proof}
+\section{Combining the constraints}
+\begin{proof}[Proof of the theorem]
+For a group and a required bit $b$, forbid precisely the assignments on $D_g=\bigcup_{t\in g}D_t$ which fail target $b$ on every $t$. Their total weight factors as
+\[
+ \prod_{t\in g}N_b(t)w^{|D_t|},
+\]
+because the $D_t$ are disjoint. This is at most $r^{|g|}$ for zero and $s^{|g|}$ for one. Use the zero constraints for $\mathcal R$ and both sets of constraints for $\mathcal A$.
+
+A bit $x$ occurs only for groups containing $\lfloor x/1024\rfloor$ in $K_g$. As $r\le s$, its accumulated weight is at most $3\cdot2^{-6000}\le\varepsilon/2$. Removing duplicate patterns cannot increase the sum. The domains are nonempty, and any missing witness would realize exactly one of the forbidden assignments on its domain. This proves both conclusions.
+\end{proof}
+\noindent\textit{Verification.} The implication from avoidance is formalized in \texttt{Proof.lean} as \texttt{main\_result}. It does not assume a random choice of $W$.
